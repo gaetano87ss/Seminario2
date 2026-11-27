@@ -1,0 +1,12 @@
+Volantino/avviso A4 da stampare e appendere in bacheca (o condividere come PDF) per far installare l'app "Seminario 2.0" ai seminaristi del Seminario Interdiocesano di Catania.
+
+Contenuto e impaginazione:
+- Intestazione istituzionale: "SEMINARIO 2.0" grande, sotto "Seminario Interdiocesano di Catania". In basso nel footer, in piccolo: "Ideazione e Sviluppo Software a cura di Gaetano Capuano".
+- Titolo dell'avviso: "L'app della comunità è online" e sottotitolo "Installala sul telefono in 30 secondi".
+- Immagine QR code da inserire: C:/Users/gaeta/.abacusai-bot/profiles/user-1640414d2a_org-868085046/session-home/seminario2/app/pubblicazione/qr-seminario2.png — grande, centrato, con sotto l'indirizzo in chiaro ben leggibile: https://seminario2app.vercel.app
+- Due riquadri affiancati con istruzioni: "Su Android (Chrome)" con i passi: 1) Inquadra il QR o apri il link, 2) Tocca il menu ⋮ in alto a destra, 3) Scegli "Installa app" o "Aggiungi a schermata Home", 4) Conferma. "Su iPhone e iPad (Safari)" con i passi: 1) Inquadra il QR con la fotocamera o apri il link in Safari, 2) Tocca il pulsante Condividi (quadrato con freccia), 3) Scorri e scegli "Aggiungi a schermata Home", 4) Tocca "Aggiungi". Nota: su iPhone l'installazione funziona solo da Safari, non da Chrome.
+- Riquadro "Cosa puoi fare nell'app": elenco breve con pallini: liturgia e orari delle celebrazioni, calendario settimanale e impegni della tua commissione, direttive e comunicazioni dei formatori, avvisi, sondaggi e gruppi, profilo personale.
+- Riquadro "Primo accesso": spiega che si entra con "Nuova registrazione" scegliendo il proprio ruolo; per i ruoli che lo richiedono serve la password di ruolo fornita dall'équipe formativa. Aggiungere una riga: "Se hai dimenticato la password del tuo account, usa 'Password dimenticata?' nella schermata di accesso."
+- Riquadro piccolo finale: "L'app è una PWA: non occupa spazio come un'app normale, si aggiorna da sola e i dati sono sempre al sicuro nel cloud."
+
+Non inventare nomi di persone, date di incontro, orari o contatti: lascia solo i campi che ho indicato. Nessun logo diverso dal QR. Stile sobrio e istituzionale, colori blu notte e oro tenue, molto leggibile da lontano (titoli grandi), una sola pagina.

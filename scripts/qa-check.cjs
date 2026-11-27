@@ -7,6 +7,7 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "0001_seminario2.sql"), "utf8");
+const sql2 = fs.readFileSync(path.join(root, "supabase", "migrations", "0002_cucu_e_commissioni.sql"), "utf8");
 const proxy = fs.readFileSync(path.join(root, "src", "proxy.ts"), "utf8");
 const health = fs.readFileSync(path.join(root, "src", "app", "api", "health", "route.ts"), "utf8");
 
@@ -71,6 +72,16 @@ const tables = [
 for (const t of tables) {
   check(`RLS su public.${t}`, new RegExp(`alter table public\\.${t} enable row level security`).test(sql));
 }
+
+section("5b. Migrazione 0002: Cucù e iscrizione libera");
+check("special_assignments: RLS attiva", /alter table public\.special_assignments enable row level security/.test(sql2));
+check("special_assignments: scrittura riservata a rettore/vescovo/sviluppatore", /special_assignments_write[\s\S]{0,200}'rettore', 'vescovo', 'seminarista_sviluppatore'/.test(sql2));
+check("Incarico 'cucu' precaricato", /values \(\s*'cucu'/.test(sql2));
+check("registra_utente accetta p_special", /p_special jsonb default '\{\}'::jsonb/.test(sql2));
+check("registra_utente scrive l'incarico solo per seminaristi", /and p_role in \('seminarista', 'seminarista_sviluppatore'\)/.test(sql2));
+check("commission_members: auto-iscrizione consentita (livello membro)", /cm_insert[\s\S]{0,240}user_id = auth\.uid\(\) and level = 'membro'/.test(sql2));
+check("commission_members: auto-uscita consentita", /cm_delete[\s\S]{0,200}or user_id = auth\.uid\(\)/.test(sql2));
+check("commission_members: cambio livello solo con can_manage_commission", /cm_update[\s\S]{0,200}can_manage_commission\(commission_id\)/.test(sql2));
 
 section("6. Le 8 commissioni ufficiali");
 const slugs = [

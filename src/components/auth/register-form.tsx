@@ -57,6 +57,7 @@ export function RegisterForm() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cucu, setCucu] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const rolePasswordLabel = role ? ROLE_PASSWORD_LABELS[role] : undefined;
@@ -110,6 +111,7 @@ export function RegisterForm() {
         p_role: role as UserRole,
         p_role_password: rolePasswordLabel ? rolePassword : "",
         p_commissions: Object.entries(commissions).map(([slug, level]) => ({ slug, level })),
+        p_special: cucu ? { cucu: true } : {},
       };
 
       const { error: rpcErr } = await supabase.rpc("registra_utente", payload);
@@ -372,6 +374,33 @@ export function RegisterForm() {
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {showCommissions && (
+          <div className="rounded-xl border border-oro/40 bg-oro-3/40 p-3">
+            <button
+              type="button"
+              onClick={() => setCucu((v) => !v)}
+              className="flex w-full items-start justify-between gap-3 text-left"
+              aria-pressed={cucu}
+            >
+              <span>
+                <span className="block text-sm font-semibold text-notte">Cucù</span>
+                <span className="mt-0.5 block text-xs muted">
+                  Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle tre diocesi. Se scegli questo
+                  incarico il tuo nome comparirà nella sezione «Cucù».
+                </span>
+              </span>
+              <span
+                className={cn(
+                  "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                  cucu ? "border-oro bg-oro text-white" : "border-ardesia-2/50",
+                )}
+              >
+                {cucu && <Check size={12} />}
+              </span>
+            </button>
           </div>
         )}
 

@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, KeyRound, LogOut, Save, ShieldCheck, UserCog } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LogOut, Save, ShieldCheck, UserCog, Users } from "lucide-react";
 import { useSession } from "@/components/session-provider";
 import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { Alert, Field, Select, TextInput } from "@/components/ui/form";
 import { COURSE_YEARS, LEVEL_LABELS, ROLE_LABELS } from "@/lib/constants";
 import { isDeveloper } from "@/lib/permissions";
-import { errorMessage, fullName, initials, passwordScore, rpcError } from "@/lib/utils";
+import { cn, errorMessage, fullName, initials, passwordScore, rpcError } from "@/lib/utils";
+import { fetchCommissions } from "@/lib/queries";
+import type { Commission } from "@/lib/types";
 
 export function ProfileView() {
-  const { user, supabase, updateProfile, signOut } = useSession();
+  const { user, supabase, updateProfile, signOut, reload: reloadSession } = useSession();
   // I campi partono dal profilo caricato e restano modificabili: nessun effetto di sincronizzazione.
   const [firstName, setFirstName] = useState(user?.profile.first_name ?? "");
   const [lastName, setLastName] = useState(user?.profile.last_name ?? "");
@@ -35,6 +37,28 @@ export function ProfileView() {
   const [savingRolePw, setSavingRolePw] = useState(false);
   const [rolePwMsg, setRolePwMsg] = useState<string | null>(null);
   const [rolePwErr, setRolePwErr] = useState<string | null>(null);
+
+  const [commissionOptions, setCommissionOptions] = useState<Commission[]>([]);
+  const [commBusy, setCommBusy] = useState<string | null>(null);
+  const [commErr, setCommErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      void fetchCommissions(supabase)
+        .then((rows) => {
+          if (alive) setCommissionOptions(rows);
+        })
+        .catch((e) => {
+          if (alive) setCommErr(errorMessage(e));
+        });
+    }, 0);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [supabase]);
 
   if (!user) return null;
   const role = user.profile.role;
@@ -63,6 +87,46 @@ export function ProfileView() {
       setProfileErr(errorMessage(e));
     } finally {
       setSavingProfile(false);
+    }
+  }
+
+  async function joinCommission(slug: string) {
+    if (!supabase || !user) return;
+    const commission = commissionOptions.find((c) => c.slug === slug);
+    if (!commission) return;
+    setCommErr(null);
+    setCommBusy(slug);
+    try {
+      const { error: err } = await supabase
+        .from("commission_members")
+        .insert({ commission_id: commission.id, user_id: user.profile.id, level: "membro" });
+      if (err) throw err;
+      await reloadSession();
+    } catch (e) {
+      setCommErr(errorMessage(e));
+    } finally {
+      setCommBusy(null);
+    }
+  }
+
+  async function leaveCommission(slug: string) {
+    if (!supabase || !user) return;
+    const commission = commissionOptions.find((c) => c.slug === slug);
+    if (!commission) return;
+    setCommErr(null);
+    setCommBusy(slug);
+    try {
+      const { error: err } = await supabase
+        .from("commission_members")
+        .delete()
+        .eq("commission_id", commission.id)
+        .eq("user_id", user.profile.id);
+      if (err) throw err;
+      await reloadSession();
+    } catch (e) {
+      setCommErr(errorMessage(e));
+    } finally {
+      setCommBusy(null);
     }
   }
 
@@ -177,6 +241,45 @@ export function ProfileView() {
           <Button loading={savingProfile} icon={!savingProfile ? <Save size={15} /> : undefined} onClick={() => void saveProfile()}>
             Salva dati personali
           </Button>
+        </div>
+      </Card>
+
+      <Card>
+        <SectionHeader
+          title="Le mie commissioni"
+          subtitle="Puoi iscriverti o uscire liberamente; il Rettore e i responsabili possono cambiare il tuo livello."
+          icon={<Users size={18} className="text-oro" />}
+        />
+        <div className="space-y-2">
+          {commErr && <Alert tone="danger">{commErr}</Alert>}
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            {commissionOptions.map((c) => {
+              const mine = user.commissions.find((m) => m.slug === c.slug);
+              return (
+                <div
+                  key={c.slug}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2",
+                    mine ? "border-notte/30 bg-avorio-2/60" : "border-avorio-3",
+                  )}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-notte">{c.name}</span>
+                    {mine && <span className="text-[0.68rem] muted">{LEVEL_LABELS[mine.level]}</span>}
+                  </span>
+                  {mine ? (
+                    <Button size="sm" variant="ghost" loading={commBusy === c.slug} onClick={() => void leaveCommission(c.slug)}>
+                      Esci
+                    </Button>
+                  ) : (
+                    <Button size="sm" loading={commBusy === c.slug} onClick={() => void joinCommission(c.slug)}>
+                      Iscrivimi
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </Card>
 

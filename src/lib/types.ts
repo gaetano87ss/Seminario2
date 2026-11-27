@@ -243,4 +243,15 @@ export interface RegistrationPayload {
   role: UserRole;
   rolePassword: string;
   commissions: Array<{ slug: string; level: CommissionLevel }>;
+  special?: Record<string, boolean>;
+}
+
+/** Incarico trasversale (es. Cucù), assegnato in registrazione. */
+export interface SpecialAssignment {
+  key: string;
+  label: string;
+  description: string | null;
+  user_id: string | null;
+  updated_at: string;
+  profiles?: Profile | null;
 }

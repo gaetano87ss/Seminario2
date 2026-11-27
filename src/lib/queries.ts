@@ -17,6 +17,7 @@ import type {
   PollOption,
   PollVote,
   Profile,
+  SpecialAssignment,
 } from "./types";
 
 /** PostgREST restituisce le relazioni come array: prende il primo elemento. */
@@ -197,4 +198,34 @@ export async function fetchErrorLogs(supabase: SupabaseClient): Promise<ErrorLog
     .limit(50);
   if (error) throw error;
   return (data ?? []) as ErrorLogRow[];
+}
+
+/** Incarichi trasversali (es. Cucù) con il responsabile, se assegnato. */
+export async function fetchSpecialAssignments(supabase: SupabaseClient): Promise<SpecialAssignment[]> {
+  const { data, error } = await supabase
+    .from("special_assignments")
+    .select("key, label, description, user_id, updated_at, profiles ( id, first_name, last_name, diocese, course_year, role, email, phone )")
+    .order("label");
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    key: row.key as string,
+    label: row.label as string,
+    description: (row.description as string | null) ?? null,
+    user_id: (row.user_id as string | null) ?? null,
+    updated_at: row.updated_at as string,
+    profiles: one(row.profiles as Profile | Profile[] | null),
+  }));
+}
+
+/** Assegna (o toglie, con user_id null) un incarico speciale. */
+export async function setSpecialAssignee(
+  supabase: SupabaseClient,
+  key: string,
+  userId: string | null,
+): Promise<void> {
+  const { error } = await supabase
+    .from("special_assignments")
+    .update({ user_id: userId, updated_at: new Date().toISOString() })
+    .eq("key", key);
+  if (error) throw error;
 }

@@ -32,7 +32,7 @@ interface AssignmentForm {
 }
 
 export function CommissionsView() {
-  const { supabase, user } = useSession();
+  const { supabase, user, reload: reloadSession } = useSession();
   const [commissions, setCommissions] = useState<Commission[]>([]);
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -47,6 +47,7 @@ export function CommissionsView() {
   const [assignmentForm, setAssignmentForm] = useState<AssignmentForm | null>(null);
   const [toDeleteAssignment, setToDeleteAssignment] = useState<Assignment | null>(null);
   const [toRemoveMember, setToRemoveMember] = useState<MemberRow | null>(null);
+  const [joining, setJoining] = useState(false);
 
   const role = user?.profile.role;
   const myCommissions = user?.commissions ?? [];
@@ -96,6 +97,7 @@ export function CommissionsView() {
   );
 
   const canManage = active ? canManageCommission(role, myCommissions, active.slug) : false;
+  const isMemberOfActive = !!active && myCommissions.some((m) => m.slug === active.slug);
   const myAssignment = assignments.filter((a) => a.assignee_id === user?.profile.id);
 
   async function addMember() {
@@ -128,6 +130,46 @@ export function CommissionsView() {
       await load();
     } catch (e) {
       setError(errorMessage(e));
+    }
+  }
+
+  /** Iscrizione autonoma dell'utente alla commissione aperta (livello "membro"). */
+  async function joinActive() {
+    if (!supabase || !active || !user) return;
+    setError(null);
+    setJoining(true);
+    try {
+      const { error: err } = await supabase
+        .from("commission_members")
+        .insert({ commission_id: active.id, user_id: user.profile.id, level: "membro" });
+      if (err) throw err;
+      await reloadSession();
+      await load();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setJoining(false);
+    }
+  }
+
+  /** Uscita autonoma dell'utente dalla commissione aperta. */
+  async function leaveActive() {
+    if (!supabase || !active || !user) return;
+    setError(null);
+    setJoining(true);
+    try {
+      const { error: err } = await supabase
+        .from("commission_members")
+        .delete()
+        .eq("commission_id", active.id)
+        .eq("user_id", user.profile.id);
+      if (err) throw err;
+      await reloadSession();
+      await load();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setJoining(false);
     }
   }
 
@@ -233,19 +275,30 @@ export function CommissionsView() {
                     <h2 className="font-display text-xl font-semibold text-notte">{active.name}</h2>
                     <p className="mt-0.5 text-sm muted">{active.description}</p>
                   </div>
-                  {canManage && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={<UserPlus size={14} />}
-                      onClick={() => {
-                        setFormError(null);
-                        setAddMemberOpen(true);
-                      }}
-                    >
-                      Aggiungi
-                    </Button>
-                  )}
+                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                    {canManage && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<UserPlus size={14} />}
+                        onClick={() => {
+                          setFormError(null);
+                          setAddMemberOpen(true);
+                        }}
+                      >
+                        Aggiungi
+                      </Button>
+                    )}
+                    {isMemberOfActive ? (
+                      <Button size="sm" variant="ghost" loading={joining} onClick={() => void leaveActive()}>
+                        Esci
+                      </Button>
+                    ) : (
+                      <Button size="sm" loading={joining} onClick={() => void joinActive()}>
+                        Iscrivimi
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="mt-4">

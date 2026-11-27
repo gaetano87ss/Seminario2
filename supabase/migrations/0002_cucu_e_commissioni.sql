@@ -191,18 +191,20 @@ revoke all on function public.registra_utente(text, text, text, text, text, text
 grant execute on function public.registra_utente(text, text, text, text, text, text, public.user_role, text, jsonb, jsonb) to anon, authenticated;
 
 -- Mantiene compatibile la vecchia firma a 9 argomenti (se presente)
-do $$
+do $compat$
 begin
   if exists (
-    select 1 from pg_proc p
+    select 1
+    from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and p.proname = 'registra_utente'
-      and pg_get_function_identity_arguments(p.oid) like '%jsonb'
-      and (select count(*) from unnest(p.proargtypes) t) = 9
+    where n.nspname = 'public'
+      and p.proname = 'registra_utente'
+      and p.pronargs = 9
   ) then
     execute 'drop function public.registra_utente(text, text, text, text, text, text, public.user_role, text, jsonb)';
   end if;
-end $$;
+end
+$compat$;
 
 -- ---------------------------------------------------------------------------
 -- 3. ISCRIZIONE LIBERA ALLE COMMISSIONI

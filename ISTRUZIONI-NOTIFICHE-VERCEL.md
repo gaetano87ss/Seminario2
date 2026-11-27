@@ -136,15 +136,20 @@ Su **Android** (Chrome): se non arriva nulla, controlla *Impostazioni → App �
 
 ---
 
-## Come si mandano le notifiche a ogni avviso
+## PASSO 7 — Notifiche automatiche (niente più comandi)
 
-Il sito registra i telefoni e sa inviare il messaggio: **l'invio va fatto partire** dopo la pubblicazione dell'avviso.
+Perché la notifica parta **da sola** a ogni avviso pubblicato (Rettore o commissione), esegui l'ultima migrazione:
 
-Tre possibilità, dalla più semplice:
+1. Apri `supabase/migrations/0006_notifiche_automatiche.sql`
+2. Controlla le prime righe: `v_token` deve essere uguale al `NOTIFY_TOKEN` che hai messo su Vercel
+3. Copia tutto → Supabase → **SQL Editor** → **New query** → incolla → **Run**
+4. Atteso: `Success. No rows returned`
 
-1. **A mano** — quando pubblichi un avviso importante, lanci il comando `curl` del Passo 5b cambiando titolo e testo. 30 secondi.
-2. **Da un pulsante nell'app** — posso aggiungere nell'area Sviluppatore un pulsante «Invia notifica a tutti», così il Rettore lo fa senza terminale.
-3. **Automatico** — una piccola funzione sul database che chiama `/api/notify` appena viene inserito un avviso: zero passaggi manuali.
+Da quel momento: pubblicazione avviso → notifica sul telefono di tutti, in pochi secondi. Nessun pulsante, nessun comando.
+
+**Prova:** pubblica un avviso dall'app con il tuo telefono e controlla che arrivi agli altri. Se non arriva nulla, guarda la tabella `notification_log` su Supabase (Table Editor): se è vuota il trigger non è attivo, se ha righe con `status` diverso da `200` il problema è nella chiamata.
+
+> Il trigger usa l'estensione `pg_net`, che Supabase fornisce già: la prima riga della migrazione la attiva automaticamente.
 
 ---
 

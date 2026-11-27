@@ -171,10 +171,34 @@ export async function fetchPolls(supabase: SupabaseClient): Promise<Poll[]> {
     )
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return ((data ?? []) as Array<Poll & { options: PollOption[]; votes: PollVote[] }>).map((p) => ({
+  const rows = (data ?? []) as Array<Poll & { options: PollOption[]; votes: PollVote[] }>;
+  if (rows.length === 0) return [];
+
+  // Conteggi e partecipanti arrivano dalle RPC: sono gli unici dati leggibili
+  // anche per un sondaggio anonimo (il dettaglio dei voti resta riservato).
+  const stats = await Promise.all(
+    rows.map(async (p) => {
+      const [countsRes, partRes] = await Promise.all([
+        supabase.rpc("conteggi_sondaggio", { p_poll_id: p.id }),
+        supabase.rpc("partecipanti_sondaggio", { p_poll_id: p.id }),
+      ]);
+      const counts: Record<string, number> = {};
+      if (!countsRes.error) {
+        for (const r of (countsRes.data ?? []) as Array<{ option_id: string; voti: number | string }>) {
+          counts[r.option_id] = Number(r.voti) || 0;
+        }
+      }
+      const participants = partRes.error ? 0 : Number(partRes.data) || 0;
+      return { counts, participants };
+    }),
+  );
+
+  return rows.map((p, i) => ({
     ...p,
     options: [...(p.options ?? [])].sort((a, b) => a.sort_order - b.sort_order),
     votes: p.votes ?? [],
+    counts: stats[i].counts,
+    participants: stats[i].participants,
   }));
 }
 

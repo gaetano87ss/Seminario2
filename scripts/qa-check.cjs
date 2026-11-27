@@ -8,6 +8,7 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "0001_seminario2.sql"), "utf8");
 const sql2 = fs.readFileSync(path.join(root, "supabase", "migrations", "0002_cucu_e_commissioni.sql"), "utf8");
+const sql3 = fs.readFileSync(path.join(root, "supabase", "migrations", "0003_sondaggi.sql"), "utf8");
 const proxy = fs.readFileSync(path.join(root, "src", "proxy.ts"), "utf8");
 const health = fs.readFileSync(path.join(root, "src", "app", "api", "health", "route.ts"), "utf8");
 
@@ -82,6 +83,15 @@ check("registra_utente scrive l'incarico solo per seminaristi", /and p_role in \
 check("commission_members: auto-iscrizione consentita (livello membro)", /cm_insert[\s\S]{0,240}user_id = auth\.uid\(\) and level = 'membro'/.test(sql2));
 check("commission_members: auto-uscita consentita", /cm_delete[\s\S]{0,200}or user_id = auth\.uid\(\)/.test(sql2));
 check("commission_members: cambio livello solo con can_manage_commission", /cm_update[\s\S]{0,200}can_manage_commission\(commission_id\)/.test(sql2));
+
+section("5c. Migrazione 0003: sondaggi aperti ai seminaristi, voto segreto");
+check("Sondaggi: creazione consentita a ogni utente autenticato", /polls_insert[\s\S]{0,160}with check \(created_by = auth\.uid\(\)\)/.test(sql3));
+check("Sondaggi: nessun vincolo di ruolo nella creazione", !/polls_insert[\s\S]{0,200}current_role\(\)/.test(sql3));
+check("Sondaggi: ognuno gestisce i propri, il Rettore tutti", /polls_delete[\s\S]{0,160}created_by = auth\.uid\(\) or public\.current_role\(\) = 'rettore'/.test(sql3));
+check("Voto anonimo: i singoli voti non sono leggibili", /pvotes_select[\s\S]{0,200}not public\.sondaggio_e_anonimo\(poll_id\)/.test(sql3));
+check("Conteggi leggibili anche per i sondaggi anonimi", /function public\.conteggi_sondaggio\(p_poll_id uuid\)/.test(sql3));
+check("Partecipanti distinti calcolati sul server", /function public\.partecipanti_sondaggio\(p_poll_id uuid\)/.test(sql3));
+check("Interfaccia: conteggi presi dalle RPC", /rpc\("conteggi_sondaggio"/.test(fs.readFileSync(path.join(root, "src", "lib", "queries.ts"), "utf8")));
 
 section("6. Le 8 commissioni ufficiali");
 const slugs = [

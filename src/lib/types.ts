@@ -187,7 +187,12 @@ export interface Poll {
   created_by: string;
   created_at: string;
   options: PollOption[];
+  /** Voti leggibili: per i sondaggi anonimi contiene solo i propri. */
   votes: PollVote[];
+  /** Conteggio per opzione (leggibile sempre, anche se anonimo). */
+  counts: Record<string, number>;
+  /** Partecipanti distinti. */
+  participants: number;
 }
 
 export interface PollOption {

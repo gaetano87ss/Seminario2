@@ -49,8 +49,9 @@ export function canManageCommunityEvents(role: UserRole | null | undefined): boo
   return role === "rettore" || role === "formatore" || role === "padre_spirituale";
 }
 
+/** Ogni utente autenticato può creare un sondaggio; ognuno gestisce i propri. */
 export function canCreatePolls(role: UserRole | null | undefined): boolean {
-  return role === "rettore" || role === "formatore" || role === "padre_spirituale";
+  return !!role;
 }
 
 export function isDeveloper(role: UserRole | null | undefined): boolean {

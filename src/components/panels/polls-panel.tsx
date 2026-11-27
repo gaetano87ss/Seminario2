@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BarChart3, CheckCircle2, Plus, Trash2, Vote } from "lucide-react";
 import { useSession } from "@/components/session-provider";
 import { Badge, Card, EmptyState, SkeletonList } from "@/components/ui/primitives";
@@ -165,12 +165,6 @@ export function PollsPanel() {
     }
   }
 
-  const totalVoters = useMemo(() => {
-    const map: Record<string, Set<string>> = {};
-    for (const p of polls) map[p.id] = new Set(p.votes.map((v) => v.user_id));
-    return map;
-  }, [polls]);
-
   return (
     <div className="space-y-3">
       {error && <Alert tone="danger">{error}</Alert>}
@@ -185,7 +179,7 @@ export function PollsPanel() {
 
       {polls.map((p) => {
         const closed = p.closes_at ? new Date(p.closes_at).getTime() < now : false;
-        const total = totalVoters[p.id]?.size ?? 0;
+        const total = p.participants;
         const mySel = selection[p.id] ?? [];
         return (
           <Card key={p.id}>
@@ -198,6 +192,11 @@ export function PollsPanel() {
                 </div>
                 <h3 className="mt-1.5 font-display text-base font-semibold text-notte">{p.question}</h3>
                 {p.description && <p className="text-xs muted">{p.description}</p>}
+                {p.anonymous && (
+                  <p className="mt-0.5 text-[0.68rem] text-ardesia-2">
+                    Voto segreto: si vedono solo i conteggi, mai chi ha votato cosa.
+                  </p>
+                )}
               </div>
               {p.created_by === user?.profile.id && (
                 <button className="rounded-md p-1 text-danger hover:bg-[#f9e3e1]" onClick={() => setToDelete(p)} aria-label="Elimina sondaggio">
@@ -208,7 +207,7 @@ export function PollsPanel() {
 
             <div className="mt-2 space-y-1.5">
               {p.options.map((o) => {
-                const votes = p.votes.filter((v) => v.option_id === o.id).length;
+                const votes = p.counts[o.id] ?? 0;
                 const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
                 const mine = mySel.includes(o.id);
                 return (

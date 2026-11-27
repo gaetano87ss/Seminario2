@@ -8,6 +8,8 @@ const PUBLIC_PATHS = [
   "/aggiorna-password",
   "/auth",
   "/api/health",
+  // Chiamata dal trigger del database a ogni avviso: protetta dal proprio token.
+  "/api/notify",
   "/manifest.webmanifest",
   "/sw.js",
   "/offline.html",

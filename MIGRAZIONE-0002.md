@@ -1,9 +1,20 @@
-# Migrazione 0002 — Cucù e iscrizione libera alle commissioni
+# Migrazioni 0002 e 0003 — Cucù, commissioni, sondaggi
 
 Questa migrazione aggiunge due cose:
 
 1. **Incarico Cucù** — il seminarista che lo sceglie in registrazione compare nella sezione «Cucù» (non è un ruolo e non ha password).
 2. **Iscrizione libera alle commissioni** — chi dimentica una commissione in registrazione può aggiungerla da solo, senza aspettare il Rettore.
+
+---
+
+## 0. Da eseguire in ordine
+
+| File | Cosa fa |
+| --- | --- |
+| `supabase/migrations/0002_cucu_e_commissioni.sql` | Incarico Cucù + iscrizione/uscita libera dalle commissioni |
+| `supabase/migrations/0003_sondaggi.sql` | Sondaggi creabili da tutti (seminaristi compresi) + voto segreto |
+
+Entrambi si eseguono allo stesso modo: SQL Editor → incolla → **Run**.
 
 ---
 
@@ -66,6 +77,15 @@ Il database impone tutto questo con le policy RLS: chi non ha i permessi non pu�
 3. La pagina **Cucù** è nel menu laterale, sotto *Commissioni*.
 4. Il Rettore (o il Vescovo, o lo sviluppatore) può da lì **nominare un altro seminarista** o **rimuovere l'incarico**, quando il vecchio incaricato termina il servizio.
 5. I messaggi WhatsApp li invia il responsabile in autonomia: l'app serve a sapere con certezza *chi* è, non a spedirli.
+
+---
+
+## 4b. Sondaggi (migrazione 0003)
+
+- **Chi crea**: ogni utente autenticato — seminaristi, sviluppatore, formatori, padri spirituali, Rettore, Vescovo.
+- **Chi gestisce**: chi ha creato il sondaggio; il Rettore li gestisce tutti.
+- **Voto segreto**: in un sondaggio anonimo i singoli voti non sono più leggibili da nessuno (nemmeno dal Rettore o dallo sviluppatore). Si leggono solo i conteggi per opzione e il numero di partecipanti, calcolati dal database.
+- **Voto palese**: come prima, il dettaglio resta visibile.
 
 ---
 

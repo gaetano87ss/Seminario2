@@ -66,7 +66,7 @@ export async function fetchCommunications(
 ): Promise<Communication[]> {
   let query = supabase
     .from("communications")
-    .select("*, author:profiles ( first_name, last_name, role )")
+    .select("*, author:profiles!communications_author_id_fkey ( first_name, last_name, role )")
     .order("pinned", { ascending: false })
     .order("created_at", { ascending: false });
   if (category) query = query.eq("category", category);
@@ -81,7 +81,7 @@ export async function fetchCommunications(
 export async function fetchEquipeMeetings(supabase: SupabaseClient): Promise<EquipeMeeting[]> {
   const { data, error } = await supabase
     .from("equipe_formativa")
-    .select("*, author:profiles ( first_name, last_name, role )")
+    .select("*, author:profiles!equipe_formativa_created_by_fkey ( first_name, last_name, role )")
     .order("meeting_date", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((row) => ({ ...row, author: one(row.author) })) as EquipeMeeting[];
@@ -141,7 +141,7 @@ export async function fetchGroups(supabase: SupabaseClient): Promise<Group[]> {
 export async function fetchGroupMessages(supabase: SupabaseClient, groupId: string): Promise<GroupMessage[]> {
   const { data, error } = await supabase
     .from("group_messages")
-    .select("*, author:profiles ( id, first_name, last_name )")
+    .select("*, author:profiles!group_messages_author_id_fkey ( id, first_name, last_name )")
     .eq("group_id", groupId)
     .order("created_at", { ascending: true });
   if (error) throw error;
@@ -151,7 +151,7 @@ export async function fetchGroupMessages(supabase: SupabaseClient, groupId: stri
 export async function fetchNotices(supabase: SupabaseClient): Promise<Notice[]> {
   const { data, error } = await supabase
     .from("notices")
-    .select("*, author:profiles ( first_name, last_name ), reads:notice_reads ( count )")
+    .select("*, author:profiles!notices_created_by_fkey ( first_name, last_name ), reads:notice_reads ( count )")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((row) => ({
@@ -164,7 +164,11 @@ export async function fetchNotices(supabase: SupabaseClient): Promise<Notice[]> 
 export async function fetchPolls(supabase: SupabaseClient): Promise<Poll[]> {
   const { data, error } = await supabase
     .from("polls")
-    .select("*, options:poll_options ( * ), votes:poll_votes ( * )")
+    // Nomi di chiave esterni espliciti: senza, PostgREST non sa quale relazione usare
+    // (polls -> profiles ha una sola FK, ma la sintassi resta ambigua con gli alias).
+    .select(
+      "*, options:poll_options!poll_options_poll_id_fkey ( * ), votes:poll_votes!poll_votes_poll_id_fkey ( * )",
+    )
     .order("created_at", { ascending: false });
   if (error) throw error;
   return ((data ?? []) as Array<Poll & { options: PollOption[]; votes: PollVote[] }>).map((p) => ({

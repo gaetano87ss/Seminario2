@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="it" data-accent="indigo" data-look="minimal" data-design="report-schematic" style="--chart-fit: 0.7;"><head><meta charset="utf-8"><title>Seminario 2.0 — Report di Testing, Debug e Consegna</title><link rel="stylesheet" href="system.css"><style id="page-numbers">@page { size: A4; margin: 0.7in 0.75in 0.6in; @bottom-right { content: counter(page) "/" counter(pages); font-family: "Inter"; font-size: 9px; color: #8b9099; } }</style></head>
+<body class="doc genre-report relaxed" style="zoom: 0.92;">
+
+<div class="cover">
+  <div class="top">
+    <p class="kicker">Seminario Interdiocesano di Catania</p>
+    <h1>Seminario 2.0 — Report di Testing, Debug e Consegna</h1>
+    <p class="lead">Progettazione e Sviluppo a cura di Gaetano Capuano</p>
+  </div>
+  <div class="meta-grid">
+    <div><span>Istituzione</span><b>Seminario Interdiocesano di Catania</b></div>
+    <div><span>Data</span><b>Novembre 2026</b></div>
+    <div><span>Versione</span><b>2.0.0</b></div>
+    <div><span>Applicazione</span><b>Progressive Web App</b></div>
+  </div>
+</div>
+
+<h2>1. Sintesi esecutiva</h2>
+
+<p class="lead">Seminario 2.0 è una Progressive Web App mobile-first che raccoglie in un unico strumento la vita quotidiana del Seminario Interdiocesano di Catania: liturgia, calendario, commissioni e incarichi, direttive, comunicazioni e anagrafica. Il progetto è stato ideato, progettato e sviluppato da Gaetano Capuano ed è oggi in stato <b>pronto per la pubblicazione</b>.</p>
+
+<div class="summary-band">
+  <div class="tiles">
+    <div class="tile"><span class="value" style="white-space: nowrap;">0</span><span class="label">Errori TypeScript</span></div>
+    <div class="tile"><span class="value" style="white-space: nowrap;">0</span><span class="label">Problemi ESLint</span></div>
+    <div class="tile"><span class="value" style="white-space: nowrap;">22</span><span class="label">Rotte nella build di produzione</span></div>
+    <div class="tile"><span class="value" style="white-space: nowrap;">60 / 60</span><span class="label">Verifiche QA superate</span></div>
+  </div>
+</div>
+
+<p>L'applicazione è costruita su Next.js 16 e React 19 con Tailwind 4 per l'interfaccia e Supabase come backend gestito (PostgreSQL, Auth, Realtime e Storage). Tutti i controlli statici e di qualità del codice sono stati eseguiti con esito positivo: il controllo dei tipi TypeScript non riporta errori, ESLint non segnala problemi, la build di produzione genera correttamente 22 rotte e la suite di QA automatica ha superato 60 verifiche su 60, senza alcun fallimento. L'endpoint <code>/api/health</code>, previsto per il monitoraggio e per il sistema anti-pausa del database, è funzionante e risponde correttamente anche in assenza di credenziali reali, confermando una gestione controllata dell'errore.</p>
+
+<div class="split">
+  <div>
+    <h3>Esito dei controlli</h3>
+    <p>Le quattro verifiche principali della pipeline di qualità, affiancate nella figura, sono tutte concluse con esito positivo.</p>
+    <ul>
+      <li>TypeScript: 0 errori</li>
+      <li>ESLint: 0 problemi</li>
+      <li>Build di produzione: 22 rotte generate</li>
+      <li>QA automatica: 60 verifiche superate, 0 fallite</li>
+    </ul>
+  </div>
+  <figure class="chart" data-chart="bar" data-values="[[&quot;Errori TypeScript&quot;,0],[&quot;Problemi ESLint&quot;,0],[&quot;Rotte in build&quot;,22],[&quot;Verifiche QA&quot;,60]]" data-currency=""><svg viewBox="0 0 306.2375183105469 153.11875915527344" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Noto Sans Math, Noto Sans Symbols 2"><line x1="0" y1="105.51875915527344" x2="306.2375183105469" y2="105.51875915527344" stroke="#c9cdd3" stroke-width="1.5"></line><rect x="14.546282119750977" y="105.51875915527344" width="47.466815338134765" height="0" rx="3" fill="#9fb8b6"></rect><text x="38.27968978881836" y="98.51875915527344" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">0</text><text x="38.27968978881836" y="126.51875915527344" text-anchor="middle" font-size="12" fill="#5b616b"><tspan x="38.27968978881836" dy="0">Errori</tspan><tspan x="38.27968978881836" dy="14.399999999999999">TypeScript</tspan></text><rect x="91.10566169738769" y="105.51875915527344" width="47.466815338134765" height="0" rx="3" fill="#9fb8b6"></rect><text x="114.83906936645508" y="98.51875915527344" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">0</text><text x="114.83906936645508" y="126.51875915527344" text-anchor="middle" font-size="14" fill="#5b616b"><tspan x="114.83906936645508" dy="0">Problemi</tspan><tspan x="114.83906936645508" dy="16.8">ESLint</tspan></text><rect x="167.6650412750244" y="77.09521413167317" width="47.466815338134765" height="28.423545023600262" rx="3" fill="#9fb8b6"></rect><text x="191.3984489440918" y="70.09521413167317" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">22</text><text x="191.3984489440918" y="126.51875915527344" text-anchor="middle" font-size="14" fill="#5b616b"><tspan x="191.3984489440918" dy="0">Rotte in</tspan><tspan x="191.3984489440918" dy="16.8">build</tspan></text><rect x="244.22442085266113" y="28" width="47.466815338134765" height="77.51875915527344" rx="3" fill="#d9480f"></rect><text x="267.9578285217285" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#17191c">60</text><text x="267.9578285217285" y="126.51875915527344" text-anchor="middle" font-size="13.5" fill="#5b616b"><tspan x="267.9578285217285" dy="0">Verifiche</tspan><tspan x="267.9578285217285" dy="16.2">QA</tspan></text></svg><figcaption>Esito dei controlli di qualità</figcaption></figure>
+</div>
+
+<div class="callout">
+  <p><b>Dati sempre al sicuro.</b> Ogni informazione inserita nell'applicazione viene scritta immediatamente sul database remoto Supabase: non esiste alcuno stato locale obbligatorio. La chiusura del browser, un aggiornamento dell'app o la sospensione del dispositivo non comportano alcuna perdita di dati.</p>
+</div>
+
+<h2>2. Architettura e stack tecnologico</h2>
+
+<p>Seminario 2.0 adotta un'architettura moderna basata su Next.js App Router con rendering lato server, autenticazione gestita a livello di middleware e controllo dei permessi applicato su tre livelli: interfaccia, server e database.</p>
+
+<ul>
+  <li><b>Next.js 16 — App Router:</b> struttura a rotte basata su cartelle, con layout condivisi e pagine server-side.</li>
+  <li><b>Proxy / middleware di autenticazione:</b> intercetta ogni richiesta, verifica la sessione e reindirizza le rotte protette in assenza di utente autenticato.</li>
+  <li><b>Server Components per i controlli di ruolo:</b> i dati riservati vengono filtrati lato server prima di raggiungere il browser.</li>
+  <li><b>Client Supabase browser + server:</b> due istanze distinte, una per le interazioni client e una per le operazioni server, con gestione sicura dei cookie di sessione.</li>
+  <li><b>Service Worker network-first:</b> la navigazione privilegia sempre la rete e ricorre alla cache solo in assenza di connessione, garantendo contenuti aggiornati.</li>
+  <li><b>Manifest PWA standalone:</b> consente l'installazione sul dispositivo e l'apertura a schermo intero, senza barra del browser.</li>
+  <li><b>20 tabelle PostgreSQL con Row Level Security:</b> la protezione è applicata su tutte le tabelle, senza eccezioni.</li>
+  <li><b>Funzioni RPC <i>security definer</i>:</b> le operazioni sensibili (registrazione, verifica delle password di ruolo, eliminazione utenti) avvengono esclusivamente lato database.</li>
+  <li><b>Storage bucket per gli allegati:</b> file e documenti delle comunicazioni sono conservati in un bucket dedicato con permessi controllati.</li>
+  <li><b>Realtime:</b> aggiornamento in tempo reale dei messaggi nei gruppi e del conteggio dei voti nei sondaggi.</li>
+</ul>
+
+<h3>Flusso di autenticazione</h3>
+<p>L'utente accede con le proprie credenziali gestite da Supabase Auth. Il middleware verifica la validità della sessione a ogni richiesta; i Server Components leggono il ruolo dell'utente e mostrano solo le sezioni consentite. La barriera definitiva resta comunque il database, dove le policy RLS applicano le stesse regole indipendentemente dal client utilizzato.</p>
+
+<h3>Flusso di registrazione</h3>
+<p>La registrazione avviene tramite la funzione RPC <code>registra_utente</code>, che in un'unica transazione atomica crea la voce in <code>auth.users</code>, l'identità associata, il profilo anagrafico e le appartenenze alle commissioni selezionate. Se una qualsiasi delle operazioni fallisce, l'intera registrazione viene annullata: non possono esistere utenti privi di profilo o appartenenze parziali.</p>
+
+<h2>3. Moduli funzionali</h2>
+
+<table class="data">
+  <tbody><tr><th>Modulo</th><th>Funzioni</th><th>Visibilità</th></tr>
+  <tr><td><b>Accesso e registrazione guidata</b></td><td>Login, registrazione in più passaggi con selezione del ruolo; il campo password di ruolo compare solo alla selezione del ruolo</td><td>Tutti (pubblica)</td></tr>
+  <tr><td><b>Dashboard per ruolo</b></td><td>Riepilogo personalizzato di liturgia, eventi, incarichi e comunicazioni in base al ruolo</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Liturgia</b></td><td>Ora del giorno, celebrazione prevista ed eventi liturgici</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Calendario settimanale</b></td><td>Vista settimanale degli impegni per commissione</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Commissioni e incarichi</b></td><td>Gestione delle 8 commissioni e degli incarichi assegnati ai seminaristi</td><td>Tutti; modifica ai membri della commissione</td></tr>
+  <tr><td><b>Direttive</b></td><td>Pubblicazione e consultazione delle direttive del Seminario</td><td>Secondo ruolo</td></tr>
+  <tr><td><b>Padri Spirituali</b></td><td>Riferimenti e informazioni sui Padri Spirituali</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Formatori</b></td><td>Informazioni sui formatori del Seminario</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Équipe Formativa</b></td><td>Area riservata alla Équipe Formativa</td><td>Vescovo, Rettore, Formatore, Padre Spirituale</td></tr>
+  <tr><td><b>Comunità / Anagrafica</b></td><td>Consultazione della comunità e dei dati anagrafici</td><td>Secondo ruolo</td></tr>
+  <tr><td><b>Comunicazione</b></td><td>Avvisi con conferme di lettura, sondaggi, gruppi con chat in tempo reale</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Profilo</b></td><td>Dati personali, commissioni di appartenenza, impostazioni</td><td>Utente proprietario</td></tr>
+  <tr><td><b>Informazioni</b></td><td>Informazioni generali sull'applicazione e sull'istituzione</td><td>Tutti gli utenti autenticati</td></tr>
+  <tr><td><b>Area Sviluppatore</b></td><td>Strumenti tecnici di diagnosi e manutenzione</td><td>Sviluppatore</td></tr>
+</tbody></table>
+
+<p>Le otto commissioni previste sono: <b>Sacrestia, Liturgia, Aree Comuni, Lavanderia, Cucina, Organizzazione Tempo Libero e Cultura, Mezzi di Trasporto, Musica e Canto</b>.</p>
+
+<h2>4. Sicurezza e permessi</h2>
+
+<p>L'accesso è regolato da sei ruoli. Al primo utilizzo ciascun ruolo è protetto da una password iniziale, verificata esclusivamente lato server.</p>
+
+<table class="data">
+  <tbody><tr><th>Ruolo</th><th>Password di ruolo iniziale</th><th>Modificabile da</th></tr>
+  <tr><td>Vescovo</td><td><code>Eccellenza</code></td><td>Vescovo, Rettore</td></tr>
+  <tr><td>Rettore</td><td><code>Rettore1</code></td><td>Rettore</td></tr>
+  <tr><td>Formatore</td><td><code>Formatore1</code></td><td>Rettore</td></tr>
+  <tr><td>Padre Spirituale</td><td><code>Formatore2</code></td><td>Rettore</td></tr>
+  <tr><td>Seminarista e Sviluppatore</td><td><code>astronotus87</code></td><td>Rettore</td></tr>
+  <tr><td>Seminarista</td><td>Nessuna</td><td>—</td></tr>
+</tbody></table>
+
+<p>Le password di ruolo non sono memorizzate in chiaro: sono conservate come <b>hash bcrypt</b> nella tabella <code>app_settings</code>, che non è leggibile da alcun ruolo applicativo. La verifica avviene unicamente all'interno delle funzioni <i>security definer</i> eseguite sul server, mai nel browser.</p>
+
+<h3>Regole applicate in interfaccia e in RLS</h3>
+<ul>
+  <li><b>Équipe Formativa riservata:</b> l'area è visibile solo ai ruoli formativi e negata ai seminaristi, sia nell'interfaccia sia a livello di database.</li>
+  <li><b>Eventi e incarichi:</b> modificabili esclusivamente dai membri della commissione di riferimento.</li>
+  <li><b>Eliminazione utenti:</b> consentita esclusivamente al Rettore, tramite modale di conferma, con pulizia contestuale di tutte le appartenenze alle commissioni.</li>
+  <li><b>Cambio ruolo:</b> può essere effettuato solo dal Rettore.</li>
+  <li><b>Riservatezza verso i seminaristi:</b> i contenuti riservati non sono né mostrati nell'interfaccia né restituiti dalle query, grazie alle policy RLS.</li>
+</ul>
+
+<h2>5. Persistenza e sistema anti-pausa</h2>
+
+<p>Ogni scrittura nell'applicazione viene inviata immediatamente a Supabase e confermata dal database prima di considerarsi completata. Non esiste stato locale obbligatorio: l'applicazione non dipende da dati salvati nel dispositivo e può essere aperta da qualunque browser o telefono ritrovando sempre la situazione aggiornata.</p>
+
+<p>I progetti Supabase gratuiti vengono messi in pausa dopo un periodo di inattività. Per evitarlo è stato predisposto un sistema di battito:</p>
+
+<ul class="steps">
+  <li><b>Endpoint <code>/api/health</code></b> — esegue una query minima sul database e restituisce <code>200</code> con un timestamp; ogni battito viene registrato nella tabella <code>system_health</code>. L'endpoint è protetto da token.</li>
+  <li><b>Workflow GitHub Actions</b> — richiama l'endpoint ogni 3 giorni, mantenendo il progetto attivo senza intervento manuale.</li>
+  <li><b>Alternativa UptimeRobot</b> — in sostituzione o a integrazione del workflow, un monitor esterno può richiamare lo stesso endpoint a intervalli regolari.</li>
+</ul>
+
+<div style="break-before: auto;"></div>
+
+<h2>6. Report di debug</h2>
+
+<p>Durante lo sviluppo sono stati individuati e risolti i seguenti problemi. La tabella riporta la causa e la soluzione adottata.</p>
+
+<table class="data">
+  <tbody><tr><th style="width:4%">#</th><th style="width:30%">Problema</th><th>Causa</th><th style="width:30%">Soluzione</th></tr>
+  <tr><td class="num">1</td><td>Errore TypeScript sulla forma delle relazioni PostgREST</td><td>PostgREST restituisce le relazioni annidate come array, mentre i tipi attesi erano oggetti singoli</td><td>Introduzione di un normalizzatore che converte le risposte nella forma attesa dai componenti</td></tr>
+  <tr><td class="num">2</td><td>Build di produzione fallita</td><td>I font di Google non erano raggiungibili in fase di build</td><td>Passaggio ai font di sistema, con resa nativa su iOS e Android e nessuna dipendenza di rete</td></tr>
+  <tr><td class="num">3</td><td>20 segnalazioni ESLint <code>react-hooks/set-state-in-effect</code></td><td>Aggiornamenti di stato eseguiti direttamente all'interno degli effetti</td><td>Caricamenti differiti al tick successivo, con cleanup del timer allo smontaggio del componente</td></tr>
+  <tr><td class="num">4</td><td>Chiamata a <code>Date.now()</code> durante il render nei sondaggi</td><td>Il valore cambiava a ogni render, rendendo instabile il calcolo dello stato del sondaggio</td><td>Orologio campionato una sola volta a ogni caricamento dei dati</td></tr>
+  <tr><td class="num">5</td><td>Import inutilizzati</td><td>Residui di refactoring nei file dei componenti</td><td>Rimozione degli import non utilizzati</td></tr>
+  <tr><td class="num">6</td><td>Layout della schermata di accesso su mobile stretto</td><td>Contenuto più largo del viewport sui dispositivi di piccola dimensione</td><td>Larghezza massima impostata, <code>min-w-0</code> sui contenitori flessibili e overflow orizzontale bloccato</td></tr>
+  <tr><td class="num">7</td><td>Avvisi sugli script CommonJS durante il lint</td><td>Gli script di servizio usano la sintassi CommonJS, estranea al perimetro dell'applicazione</td><td>Script esclusi dal perimetro ESLint</td></tr>
+</tbody></table>
+
+<h2>7. Verifiche eseguite</h2>
+
+<ul>
+  <li><b><code>npm run typecheck</code></b> — nessun errore di tipizzazione.</li>
+  <li><b><code>npm run lint</code></b> — nessun problema segnalato.</li>
+  <li><b><code>npm run build</code></b> — build di produzione completata con 22 rotte, tra cui: accesso e registrazione, dashboard, liturgia, calendario, commissioni, direttive, padri spirituali, formatori, équipe formativa, comunità, comunicazione, profilo, informazioni, area sviluppatore, endpoint <code>/api/health</code>, manifest e service worker.</li>
+  <li><b><code>node scripts/qa-check.cjs</code></b> — 60 controlli superati e 0 falliti, riguardanti: password di ruolo, ruoli, eliminazione utenti, permessi per commissione, RLS sulle 20 tabelle, presenza delle 8 commissioni, endpoint anti-pausa, manifest, service worker e workflow cron.</li>
+  <li><b>Test manuale delle rotte</b> — le rotte pubbliche rispondono con stato <code>200</code>; le rotte protette, senza sessione, restituiscono correttamente un redirect <code>307</code>.</li>
+  <li><b>Risposta JSON dell'endpoint <code>/api/health</code></b> — su un ambiente privo di credenziali reali l'endpoint restituisce lo stato <code>not_configured</code>, confermando la corretta gestione dell'errore.</li>
+</ul>
+
+<h2>8. Come pubblicare in 6 passi</h2>
+
+<ol class="steps">
+  <li><b>Creare il progetto Supabase</b> — aprire un nuovo progetto sull'istanza Supabase scelta dal Seminario.</li>
+  <li><b>Eseguire lo script SQL</b> — applicare lo schema completo: tabelle, policy RLS, funzioni RPC, bucket di storage e impostazioni.</li>
+  <li><b>Impostare le variabili d'ambiente</b> — configurare URL e chiavi del progetto, oltre al token dell'endpoint <code>/api/health</code>.</li>
+  <li><b>Pubblicare su Vercel</b> — collegare il repository e avviare il deploy di produzione.</li>
+  <li><b>Configurare il cron anti-pausa</b> — attivare il workflow GitHub Actions o il monitor UptimeRobot sull'endpoint di salute.</li>
+  <li><b>Generare il QR code e distribuire</b> — creare il codice di accesso rapido all'applicazione e condividerlo con la comunità del Seminario.</li>
+</ol>
+
+<p>Per i dettagli operativi di ciascun passo si rimanda alla guida completa <b>GUIDA-DEPLOY.md</b> inclusa nel progetto.</p>
+
+<h2>9. Prossimi passi operativi e limiti noti</h2>
+
+<ul>
+  <li><b>Schema SQL da applicare:</b> lo schema è completo ma non è stato ancora eseguito su un'istanza Supabase reale, poiché in fase di sviluppo non era disponibile un database. Il primo passo è quindi applicare la migrazione e registrare l'account Rettore.</li>
+  <li><b>Verifica visiva finale:</b> le schermate interne richiedono una sessione reale per essere controllate visivamente. Questa verifica va completata subito dopo la migrazione.</li>
+  <li><b>Password di ruolo:</b> si raccomanda di cambiare immediatamente le password di ruolo iniziali indicate nella sezione 4, prima di distribuire l'applicazione.</li>
+</ul>
+
+<div class="callout">
+  <p>Con l'applicazione della migrazione e il cambio delle password iniziali, Seminario 2.0 è pronto per essere distribuito alla comunità del Seminario Interdiocesano di Catania.</p>
+</div>
+
+<h2>10. Chiusura</h2>
+
+<p><b>Seminario 2.0 — Ideazione e Sviluppo Software a cura di Gaetano Capuano</b></p>
+<p class="small muted">© 2026 Seminario Interdiocesano di Catania. Tutti i diritti riservati.</p>
+
+
+</body></html>

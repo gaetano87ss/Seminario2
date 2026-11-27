@@ -1,0 +1,34 @@
+name: Seminario 2.0 — anti-pausa database
+
+# Esegue una chiamata di lettura a /api/health ogni 3 giorni per evitare
+# la sospensione del progetto Supabase gratuito (7 giorni di inattività).
+on:
+  schedule:
+    - cron: "0 7 */3 * *" # ogni 3 giorni alle 07:00 UTC
+  workflow_dispatch: {} # consente l'esecuzione manuale dalla scheda Actions
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chiamata a /api/health
+        env:
+          HEALTH_URL: ${{ secrets.HEALTH_URL }} # es. https://seminario2.vercel.app/api/health
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }} # stesso valore della variabile su Vercel
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "::error::Imposta il secret HEALTH_URL (URL completo di /api/health)."
+            exit 1
+          fi
+          url="${HEALTH_URL}?token=${HEALTH_TOKEN}&source=github-actions"
+          echo "GET $url"
+          code=$(curl -sS -o response.json -w "%{http_code}" --max-time 30 "$url")
+          echo "HTTP $code"
+          cat response.json
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::Health check fallito (HTTP $code). Verifica Vercel e Supabase."
+            exit 1
+          fi
+          echo "Database Supabase attivo: nessuna pausa prevista."

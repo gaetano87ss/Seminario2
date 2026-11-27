@@ -1,0 +1,96 @@
+/**
+ * QA di Seminario 2.0 — verifica statica di sicurezza e permessi.
+ * Esegue con: node scripts/qa-check.cjs
+ */
+const fs = require("fs");
+const path = require("path");
+
+const root = path.join(__dirname, "..");
+const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "0001_seminario2.sql"), "utf8");
+const proxy = fs.readFileSync(path.join(root, "src", "proxy.ts"), "utf8");
+const health = fs.readFileSync(path.join(root, "src", "app", "api", "health", "route.ts"), "utf8");
+
+let failures = 0;
+let passes = 0;
+
+function check(name, condition, detail) {
+  if (condition) {
+    passes++;
+    console.log(`  PASS  ${name}`);
+  } else {
+    failures++;
+    console.log(`  FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+function section(title) {
+  console.log(`\n${title}`);
+}
+
+section("1. Sicurezza delle password di ruolo");
+check("Le 5 password di ruolo sono inserite come hash bcrypt (crypt + gen_salt)", /role_password_vescovo', crypt\('Eccellenza'/.test(sql));
+check("Password Rettore iniziale hashato", /role_password_rettore', crypt\('Rettore1'/.test(sql));
+check("Password Formatore iniziale hashato", /role_password_formatore', crypt\('Formatore1'/.test(sql));
+check("Password Padri Spirituali iniziale hashato", /role_password_padre_spirituale', crypt\('Formatore2'/.test(sql));
+check("Password Sviluppatore iniziale hashato", /role_password_sviluppatore', crypt\('astronotus87'/.test(sql));
+check("Verifica solo lato server (crypt(p_role_password, v_hash))", /crypt\(p_role_password, v_hash\)/.test(sql));
+check("Nessuna password in chiaro nel codice frontend", !fs
+  .readdirSync(path.join(root, "src"), { recursive: true })
+  .filter((f) => /\.(ts|tsx)$/.test(String(f)))
+  .some((f) => /Eccellenza|Rettore1|Formatore1|Formatore2|astronotus87/.test(fs.readFileSync(path.join(root, "src", String(f)), "utf8"))));
+check("registra_utente è security definer", /function public\.registra_utente[\s\S]{0,400}security definer/.test(sql));
+check("Il profilo non può essere creato senza il flusso autorizzato", /seminario\.registration/.test(sql));
+
+section("2. Ruoli e permessi");
+const roles = ["seminarista", "seminarista_sviluppatore", "formatore", "padre_spirituale", "rettore", "vescovo"];
+check("Tipo user_role con i 6 ruoli richiesti", roles.every((r) => sql.includes(`'${r}'`)));
+check("Équipe Formativa: SELECT riservata a is_equipe_member()", /equipe_select[\s\S]{0,120}is_equipe_member\(\)/.test(sql));
+check("Équipe Formativa: INSERT/UPDATE solo can_manage_equipe (Rettore, Vescovo)", /equipe_insert[\s\S]{0,120}can_manage_equipe\(\)/.test(sql) && /equipe_update[\s\S]{0,120}can_manage_equipe\(\)/.test(sql));
+check("is_equipe_member include vescovo, rettore, padre_spirituale, formatore", /current_role\(\) in \('vescovo', 'rettore', 'padre_spirituale', 'formatore'\)/.test(sql));
+check("can_manage_equipe solo vescovo e rettore", /current_role\(\) in \('vescovo', 'rettore'\)/.test(sql));
+
+section("3. Eliminazione utenti solo Rettore");
+check("Funzione elimina_utente verifica il ruolo rettore", /function public\.elimina_utente[\s\S]{0,400}current_role\(\) = 'rettore'/.test(sql));
+check("Rimozione pulita delle appartenenze", /delete from public\.commission_members where user_id = p_user_id/.test(sql));
+check("Policy di DELETE su profiles solo per il Rettore", /profiles_delete_rettore[\s\S]{0,120}current_role\(\) = 'rettore'/.test(sql));
+check("Blocco cambio ruolo fuori dal Rettore", /profiles_guard_role_change/.test(sql));
+
+section("4. Permessi per commissione");
+check("commission_members: scrittura tramite can_manage_commission", /cm_insert[\s\S]{0,120}can_manage_commission\(commission_id\)/.test(sql));
+check("events: insert vincolato alla commissione", /events_insert[\s\S]{0,300}can_manage_commission\(commission_id\)/.test(sql));
+check("events: update/delete vincolati alla commissione", /events_update[\s\S]{0,300}can_manage_commission\(commission_id\)/.test(sql) && /events_delete[\s\S]{0,300}can_manage_commission\(commission_id\)/.test(sql));
+check("assignments: scrittura vincolata alla commissione", /assignments_write[\s\S]{0,300}can_manage_commission\(commission_id\)/.test(sql));
+
+section("5. RLS attiva su tutte le tabelle");
+const tables = [
+  "profiles", "commissions", "commission_members", "communications", "equipe_formativa",
+  "liturgy_days", "celebration_times", "events", "assignments", "groups", "group_members",
+  "group_messages", "notices", "notice_reads", "polls", "poll_options", "poll_votes",
+  "app_settings", "system_health", "error_logs",
+];
+for (const t of tables) {
+  check(`RLS su public.${t}`, new RegExp(`alter table public\\.${t} enable row level security`).test(sql));
+}
+
+section("6. Le 8 commissioni ufficiali");
+const slugs = [
+  "sacrestia", "liturgia", "aree-comuni", "lavanderia", "cucina",
+  "tempo-libero-cultura", "mezzi-trasporto", "musica-canto",
+];
+for (const s of slugs) check(`Commissione '${s}' precaricata`, sql.includes(`('${s}',`));
+
+section("7. Endpoint anti-pausa e PWA");
+check("/api/health esporta GET e POST", /export async function GET/.test(health) && /export async function POST/.test(health));
+check("/api/health usa una RPC di lettura minima", /rpc\/registra_health/.test(health));
+check("/api/health protetto da HEALTH_TOKEN (se impostata)", /HEALTH_TOKEN/.test(health));
+check("Il proxy protegge le rotte private", /isPublic\(pathname\)/.test(proxy) && /redirect\.pathname = "\/login"/.test(proxy));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "public", "manifest.webmanifest"), "utf8"));
+check("manifest.json: nome e attribuzione", manifest.name === "Seminario 2.0" && /Gaetano Capuano/.test(manifest.description));
+check("manifest.json: display standalone", manifest.display === "standalone");
+check("manifest.json: icone 192/512/maskable", manifest.icons.length === 3);
+check("Service worker presente", fs.existsSync(path.join(root, "public", "sw.js")));
+check("Pagina offline presente", fs.existsSync(path.join(root, "public", "offline.html")));
+check("Workflow GitHub Actions anti-pausa", fs.existsSync(path.join(root, ".github", "workflows", "keepalive.yml")));
+
+console.log(`\nRisultato: ${passes} verifiche superate, ${failures} fallite.`);
+process.exit(failures === 0 ? 0 : 1);

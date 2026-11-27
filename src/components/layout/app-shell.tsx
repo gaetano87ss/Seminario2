@@ -8,7 +8,7 @@ import { BottomNav, DesktopNav, visibleNavItems } from "@/components/layout/nav-
 import { Crest } from "@/components/brand/crest";
 import { Spinner } from "@/components/ui/button";
 import { Alert } from "@/components/ui/form";
-import { APP_CREDIT, APP_INSTITUTION, APP_NAME, ROLE_LABELS } from "@/lib/constants";
+import { APP_CREDIT, APP_INSTITUTION, APP_NAME, APP_SHORT_INSTITUTION, ROLE_LABELS } from "@/lib/constants";
 import { initials, fullName } from "@/lib/utils";
 import { useState } from "react";
 
@@ -53,8 +53,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Crest size={34} />
             <span className="leading-tight">
               <span className="block font-display text-base font-semibold text-notte">{APP_NAME}</span>
-              <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-oro">
-                {APP_INSTITUTION}
+              <span
+                className="block max-w-[11rem] truncate text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-oro sm:max-w-none"
+                title={APP_INSTITUTION}
+              >
+                {APP_SHORT_INSTITUTION}
               </span>
             </span>
           </Link>

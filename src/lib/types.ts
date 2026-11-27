@@ -251,6 +251,48 @@ export interface RegistrationPayload {
   special?: Record<string, boolean>;
 }
 
+/** Routine fissa settimanale (weekday 1 = lunedì ... 7 = domenica). */
+export interface ScheduleTemplate {
+  id: string;
+  weekday: number;
+  title: string;
+  kind: string;
+  start_time: string;
+  end_time: string | null;
+  place: string | null;
+  notes: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
+/** Eccezione datata alla routine. */
+export interface ScheduleOverride {
+  id: string;
+  day: string;
+  template_id: string | null;
+  action: "override" | "extra" | "canceled";
+  title: string | null;
+  kind: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  place: string | null;
+  notes: string | null;
+}
+
+/** Riga dell'orario effettivo di un giorno (griglia + eccezioni). */
+export interface ScheduleEntry {
+  day: string;
+  title: string;
+  kind: string;
+  start_time: string;
+  end_time: string | null;
+  place: string | null;
+  notes: string | null;
+  source: "griglia" | "modificato" | "aggiunto";
+  template_id: string | null;
+  override_id: string | null;
+}
+
 /** Incarico trasversale (es. Cucù), assegnato in registrazione. */
 export interface SpecialAssignment {
   key: string;

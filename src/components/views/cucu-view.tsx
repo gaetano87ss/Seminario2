@@ -92,7 +92,7 @@ export function CucuView() {
     <div className="space-y-4">
       <SectionHeader
         title="Cucù"
-        subtitle="L'incarico che ogni mattina ricorda compleanni e anniversari delle tre diocesi."
+        subtitle="L'incarico che ogni mattina ricorda compleanni e anniversari delle diocesi."
         action={
           <Button size="sm" variant="ghost" icon={<RefreshCw size={14} />} loading={loading} onClick={() => void load()}>
             Aggiorna
@@ -127,7 +127,7 @@ export function CucuView() {
                 )}
                 <p className="mt-2 text-sm muted">
                   {cucu?.description ??
-                    "Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle tre diocesi."}
+                    "Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle diocesi."}
                 </p>
                 {responsible && (
                   <p className="mt-1.5 text-[0.68rem] text-ardesia-2">

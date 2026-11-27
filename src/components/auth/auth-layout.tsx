@@ -21,7 +21,9 @@ export function AuthLayout({
           <Crest size={64} />
           <div>
             <p className="font-display text-3xl font-semibold tracking-tight text-notte">{APP_NAME}</p>
-            <p className="mt-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-oro">{APP_INSTITUTION}</p>
+            <p className="mx-auto mt-1 max-w-[17rem] text-[0.66rem] font-semibold uppercase leading-snug tracking-[0.14em] text-oro">
+              {APP_INSTITUTION}
+            </p>
           </div>
         </Link>
       </header>

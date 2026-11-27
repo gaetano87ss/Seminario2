@@ -1,6 +1,6 @@
 # Seminario 2.0
 
-**Progettazione e Sviluppo a cura di Gaetano Capuano** — Seminario Interdiocesano di Catania.
+**Progettazione e Sviluppo a cura di Gaetano Capuano** — Seminario Interdiocesano Regina Apostolorum.
 
 Progressive Web App mobile-first per la vita della comunità seminarile: liturgia, calendario,
 commissioni e incarichi, comunicazioni, Équipe Formativa, anagrafica e area riservata allo
@@ -289,4 +289,4 @@ Sviluppatore.
 ---
 
 © 2026 **Gaetano Capuano** — Ideazione e Sviluppo Software
-Seminario 2.0 · Seminario Interdiocesano di Catania
+Seminario 2.0 · Seminario Interdiocesano Regina Apostolorum

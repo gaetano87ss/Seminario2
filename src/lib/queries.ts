@@ -17,6 +17,9 @@ import type {
   PollOption,
   PollVote,
   Profile,
+  ScheduleEntry,
+  ScheduleOverride,
+  ScheduleTemplate,
   SpecialAssignment,
 } from "./types";
 
@@ -256,4 +259,61 @@ export async function setSpecialAssignee(
     .update({ user_id: userId, updated_at: new Date().toISOString() })
     .eq("key", key);
   if (error) throw error;
+}
+
+/** Routine fissa della settimana (una riga per appuntamento). */
+export async function fetchScheduleTemplates(supabase: SupabaseClient): Promise<ScheduleTemplate[]> {
+  const { data, error } = await supabase
+    .from("schedule_templates")
+    .select("*")
+    .eq("is_active", true)
+    .order("weekday")
+    .order("start_time");
+  if (error) throw error;
+  return (data ?? []) as ScheduleTemplate[];
+}
+
+/** Orario effettivo (griglia + eccezioni) per un intervallo di giorni. */
+export async function fetchEffectiveSchedule(
+  supabase: SupabaseClient,
+  from: string,
+  to: string,
+): Promise<ScheduleEntry[]> {
+  const { data, error } = await supabase.rpc("orario_effettivo", { p_from: from, p_to: to });
+  if (error) throw error;
+  return (data ?? []) as ScheduleEntry[];
+}
+
+/** Eccezioni datate presenti in un intervallo (per mostrarle e annullarle). */
+export async function fetchScheduleOverrides(
+  supabase: SupabaseClient,
+  from: string,
+  to: string,
+): Promise<ScheduleOverride[]> {
+  const { data, error } = await supabase
+    .from("schedule_overrides")
+    .select("*")
+    .gte("day", from)
+    .lte("day", to)
+    .order("day");
+  if (error) throw error;
+  return (data ?? []) as ScheduleOverride[];
+}
+
+/** Salva in blocco la giornata tipo di un giorno della settimana (solo Rettore). */
+export async function saveScheduleDay(
+  supabase: SupabaseClient,
+  weekday: number,
+  items: Array<{
+    title: string;
+    kind: string;
+    start_time: string;
+    end_time?: string | null;
+    place?: string | null;
+    notes?: string | null;
+  }>,
+): Promise<number> {
+  const { data, error } = await supabase.rpc("imposta_giorno_orario", { p_weekday: weekday, p_items: items });
+  if (error) throw error;
+  return Number(data) || 0;
 }

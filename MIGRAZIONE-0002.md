@@ -95,4 +95,4 @@ Il database impone tutto questo con le policy RLS: chi non ha i permessi non pu�
 - Nessun nuovo secret GitHub.
 - Il deploy su Vercel è già fatto: appena esegui il SQL, la pagina `/cucu` funziona.
 
-**Autore**: Gaetano Capuano — Seminario Interdiocesano di Catania
+**Autore**: Gaetano Capuano — Seminario Interdiocesano Regina Apostolorum

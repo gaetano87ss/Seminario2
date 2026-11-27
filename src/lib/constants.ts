@@ -1,7 +1,8 @@
 import type { CommissionLevel, UserRole } from "./types";
 
 export const APP_NAME = "Seminario 2.0";
-export const APP_INSTITUTION = "Seminario Interdiocesano di Catania";
+export const APP_INSTITUTION = "Seminario Interdiocesano Regina Apostolorum";
+export const APP_SHORT_INSTITUTION = "Regina Apostolorum";
 export const APP_AUTHOR = "Gaetano Capuano";
 export const APP_CREDIT = "Seminario 2.0 — Ideazione e Sviluppo Software a cura di Gaetano Capuano";
 export const APP_VERSION = "2.0.0";
@@ -94,6 +95,26 @@ export const EVENT_KIND_LABELS = {
   formazione: "Formazione",
   altro: "Altro",
 } as const;
+
+/** Tipologie della routine settimanale (più strette di EVENT_KIND_LABELS). */
+export const SCHEDULE_KIND_LABELS = {
+  liturgico: "Liturgico",
+  comunitario: "Comunitario",
+  accademico: "Accademico",
+  formazione: "Formazione",
+  altro: "Altro",
+} as const;
+
+/** Giorni della settimana come li usa il database (1 = lunedì ... 7 = domenica). */
+export const WEEKDAYS: Array<{ value: number; label: string; short: string }> = [
+  { value: 1, label: "Lunedì", short: "Lun" },
+  { value: 2, label: "Martedì", short: "Mar" },
+  { value: 3, label: "Mercoledì", short: "Mer" },
+  { value: 4, label: "Giovedì", short: "Gio" },
+  { value: 5, label: "Venerdì", short: "Ven" },
+  { value: 6, label: "Sabato", short: "Sab" },
+  { value: 7, label: "Domenica", short: "Dom" },
+];
 
 export const ASSIGNMENT_STATUS_LABELS = {
   da_fare: "Da fare",

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { CalendarView } from "@/components/views/calendar-view";
+import { CalendarScheduleView } from "@/components/views/calendar-schedule-view";
 
 export const metadata = { title: "Calendario" };
 
@@ -12,5 +12,5 @@ export default async function CalendarioPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  return <CalendarView />;
+  return <CalendarScheduleView />;
 }

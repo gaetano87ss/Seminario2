@@ -7,7 +7,7 @@ export const metadata = { title: "Accesso" };
 
 export default function LoginPage() {
   return (
-    <AuthLayout title="Accesso" subtitle="Entra nella comunità del Seminario Interdiocesano di Catania">
+    <AuthLayout title="Accesso" subtitle="Entra nella comunità del Seminario Interdiocesano Regina Apostolorum">
       {isSupabaseConfigured() ? <LoginForm /> : <SetupNotice />}
     </AuthLayout>
   );

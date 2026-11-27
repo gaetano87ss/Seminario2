@@ -9,6 +9,7 @@ const root = path.join(__dirname, "..");
 const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "0001_seminario2.sql"), "utf8");
 const sql2 = fs.readFileSync(path.join(root, "supabase", "migrations", "0002_cucu_e_commissioni.sql"), "utf8");
 const sql3 = fs.readFileSync(path.join(root, "supabase", "migrations", "0003_sondaggi.sql"), "utf8");
+const sql4 = fs.readFileSync(path.join(root, "supabase", "migrations", "0004_orario_settimanale.sql"), "utf8");
 const proxy = fs.readFileSync(path.join(root, "src", "proxy.ts"), "utf8");
 const health = fs.readFileSync(path.join(root, "src", "app", "api", "health", "route.ts"), "utf8");
 
@@ -93,6 +94,14 @@ check("Conteggi leggibili anche per i sondaggi anonimi", /function public\.conte
 check("Partecipanti distinti calcolati sul server", /function public\.partecipanti_sondaggio\(p_poll_id uuid\)/.test(sql3));
 check("Interfaccia: conteggi presi dalle RPC", /rpc\("conteggi_sondaggio"/.test(fs.readFileSync(path.join(root, "src", "lib", "queries.ts"), "utf8")));
 
+section("5d. Migrazione 0004: routine settimanale");
+check("schedule_templates: RLS attiva", /alter table public\.schedule_templates enable row level security/.test(sql4));
+check("Routine fissa: scrittura riservata al Rettore", /schedule_templates_write[\s\S]{0,200}current_role\(\) = 'rettore'/.test(sql4));
+check("Eccezioni datate: Rettore, Formatori, Padri Spirituali", /schedule_overrides_write[\s\S]{0,260}'rettore', 'formatore', 'padre_spirituale'/.test(sql4));
+check("Weekday 1-7 (lunedì-domenica) vincolato", /weekday between 1 and 7/.test(sql4));
+check("orario_effettivo unisce griglia ed eccezioni", /function public\.orario_effettivo\(p_from date, p_to date\)/.test(sql4));
+check("imposta_giorno_orario riservata al Rettore", /imposta_giorno_orario[\s\S]{0,600}current_role\(\) is distinct from 'rettore'/.test(sql4));
+
 section("6. Le 8 commissioni ufficiali");
 const slugs = [
   "sacrestia", "liturgia", "aree-comuni", "lavanderia", "cucina",
@@ -106,7 +115,10 @@ check("/api/health usa una RPC di lettura minima", /rpc\/registra_health/.test(h
 check("/api/health protetto da HEALTH_TOKEN (se impostata)", /HEALTH_TOKEN/.test(health));
 check("Il proxy protegge le rotte private", /isPublic\(pathname\)/.test(proxy) && /redirect\.pathname = "\/login"/.test(proxy));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "public", "manifest.webmanifest"), "utf8"));
-check("manifest.json: nome e attribuzione", manifest.name === "Seminario 2.0" && /Gaetano Capuano/.test(manifest.description));
+check(
+  "manifest.json: nome ufficiale e attribuzione",
+  manifest.name === "Seminario Interdiocesano Regina Apostolorum" && /Gaetano Capuano/.test(manifest.description),
+);
 check("manifest.json: display standalone", manifest.display === "standalone");
 check("manifest.json: icone 192/512/maskable", manifest.icons.length === 3);
 check("Service worker presente", fs.existsSync(path.join(root, "public", "sw.js")));

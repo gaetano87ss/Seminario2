@@ -28,6 +28,9 @@ import {
 import type { CelebrationTime, Communication, EquipeMeeting, CalendarEvent, LiturgyDay, Notice } from "@/lib/types";
 import { CELEBRATION_KIND_LABELS, EQUIPE_STATUS_LABELS, LITURGICAL_COLORS, PRIORITY_LABELS } from "@/lib/constants";
 import { isEquipeMember } from "@/lib/permissions";
+import { fetchEffectiveSchedule } from "@/lib/queries";
+import type { ScheduleEntry } from "@/lib/types";
+import { SCHEDULE_KIND_LABELS } from "@/lib/constants";
 import { errorMessage, formatDateIt, formatTime, relativeTimeIt, todayISO, truncate, weekdayIt } from "@/lib/utils";
 
 interface DashboardData {
@@ -37,6 +40,7 @@ interface DashboardData {
   equipe: EquipeMeeting[];
   notices: Notice[];
   todayEvents: CalendarEvent[];
+  schedule: ScheduleEntry[];
 }
 
 export function DashboardView() {
@@ -54,13 +58,14 @@ export function DashboardView() {
       setError(null);
       try {
         const equipeVisible = isEquipeMember(user.profile.role);
-        const [directives, liturgy, times, notices, todayEvents, equipe] = await Promise.all([
+        const [directives, liturgy, times, notices, todayEvents, equipe, schedule] = await Promise.all([
           fetchCommunications(supabase, "rettore"),
           fetchLiturgyDay(supabase, today),
           fetchCelebrationTimes(supabase, today),
           fetchNotices(supabase),
           fetchEventsRange(supabase, today, today),
           equipeVisible ? fetchEquipeMeetings(supabase) : Promise.resolve([] as EquipeMeeting[]),
+          fetchEffectiveSchedule(supabase, today, today),
         ]);
         if (cancelled) return;
         const upcoming = (equipe as EquipeMeeting[])
@@ -73,6 +78,7 @@ export function DashboardView() {
           times,
           notices: (notices as Notice[]).slice(0, 3),
           todayEvents: todayEvents as CalendarEvent[],
+          schedule: schedule as ScheduleEntry[],
           equipe: upcoming,
         });
       } catch (e) {
@@ -236,6 +242,45 @@ export function DashboardView() {
             </div>
           </div>
         )}
+      </Card>
+
+      {/* Orario della giornata: routine fissa + eccezioni di oggi */}
+      <Card>
+        <SectionHeader
+          title="Orario di oggi"
+          subtitle="La routine della casa, con le eventuali variazioni di questa data."
+          icon={<Clock size={18} className="text-oro" />}
+          action={
+            <Link href="/calendario" className="text-[0.7rem] font-semibold text-amaranto hover:underline">
+              Calendario
+            </Link>
+          }
+        />
+        {loading && <div className="skeleton h-16 w-full" />}
+        {!loading && (data?.schedule.length ?? 0) === 0 && (
+          <EmptyState
+            title="Orario non ancora impostato"
+            description="Il Rettore imposterà la routine settimanale dal Calendario."
+          />
+        )}
+        <div className="space-y-1.5">
+          {data?.schedule.map((e, i) => (
+            <div
+              key={`${e.title}-${e.start_time}-${i}`}
+              className="flex items-center gap-3 rounded-lg border border-avorio-3 px-3 py-2"
+            >
+              <span className="w-12 shrink-0 font-mono text-sm font-semibold text-amaranto">{formatTime(e.start_time)}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-notte">{e.title}</p>
+                <p className="truncate text-[0.7rem] muted">
+                  {SCHEDULE_KIND_LABELS[e.kind as keyof typeof SCHEDULE_KIND_LABELS] ?? e.kind}
+                  {e.place ? ` · ${e.place}` : ""}
+                </p>
+              </div>
+              {e.source !== "griglia" && <Badge tone="warn">solo oggi</Badge>}
+            </div>
+          ))}
+        </div>
       </Card>
 
       {/* Orari celebrazioni di oggi */}

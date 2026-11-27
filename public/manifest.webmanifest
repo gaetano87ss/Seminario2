@@ -1,7 +1,7 @@
 {
-  "name": "Seminario 2.0",
-  "short_name": "Seminario 2.0",
-  "description": "Seminario 2.0 — Seminario Interdiocesano di Catania. Ideazione e sviluppo software a cura di Gaetano Capuano.",
+  "name": "Seminario Interdiocesano Regina Apostolorum",
+  "short_name": "Regina Apostolorum",
+  "description": "Seminario 2.0 — Seminario Interdiocesano Regina Apostolorum. Ideazione e sviluppo software a cura di Gaetano Capuano.",
   "id": "/",
   "start_url": "/dashboard",
   "scope": "/",
@@ -16,7 +16,7 @@
   "author": {
     "name": "Gaetano Capuano"
   },
-  "publisher": "Seminario Interdiocesano di Catania",
+  "publisher": "Seminario Interdiocesano Regina Apostolorum",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -45,7 +45,7 @@
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Calendario settimanale",
+      "name": "Calendario della settimana",
       "short_name": "Calendario",
       "url": "/calendario",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]

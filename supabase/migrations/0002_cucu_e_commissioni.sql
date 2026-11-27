@@ -37,7 +37,7 @@ insert into public.special_assignments (key, label, description)
 values (
   'cucu',
   'Cucù',
-  'Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle tre diocesi.'
+  'Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle diocesi.'
 )
 on conflict (key) do nothing;
 

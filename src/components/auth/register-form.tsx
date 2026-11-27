@@ -388,7 +388,7 @@ export function RegisterForm() {
               <span>
                 <span className="block text-sm font-semibold text-notte">Cucù</span>
                 <span className="mt-0.5 block text-xs muted">
-                  Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle tre diocesi. Se scegli questo
+                  Ricorda ogni mattina, su WhatsApp, compleanni e anniversari delle diocesi. Se scegli questo
                   incarico il tuo nome comparirà nella sezione «Cucù».
                 </span>
               </span>

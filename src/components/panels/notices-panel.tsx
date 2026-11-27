@@ -7,7 +7,8 @@ import { Badge, Card, EmptyState, SkeletonList } from "@/components/ui/primitive
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Alert, Field, Select, TextArea, TextInput } from "@/components/ui/form";
-import { fetchNotices } from "@/lib/queries";
+import { fetchCommissions, fetchNotices } from "@/lib/queries";
+import type { Commission } from "@/lib/types";
 import type { Notice, Priority } from "@/lib/types";
 import { PRIORITY_LABELS } from "@/lib/constants";
 import { canCreatePolls, canDeleteUsers } from "@/lib/permissions";
@@ -31,21 +32,27 @@ export function NoticesPanel() {
     file: null,
   });
   const [toDelete, setToDelete] = useState<Notice | null>(null);
+  const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [commissionId, setCommissionId] = useState("");
 
-  const canPublish = canCreatePolls(user?.profile.role);
+  // Pubblicano: Rettore, Formatori, Padri Spirituali, Vescovo e i membri di una commissione.
+  const myCommissions = user?.commissions ?? [];
+  const canPublish = canCreatePolls(user?.profile.role) || myCommissions.length > 0;
 
   const load = useCallback(async () => {
     if (!supabase || !user) return;
     setLoading(true);
     setError(null);
     try {
-      const [list, reads] = await Promise.all([
+      const [list, reads, comms] = await Promise.all([
         fetchNotices(supabase),
         supabase.from("notice_reads").select("notice_id").eq("user_id", user.profile.id),
+        fetchCommissions(supabase),
       ]);
       if (reads.error) throw reads.error;
       setNotices(list);
       setMyReads(new Set((reads.data ?? []).map((r) => r.notice_id as string)));
+      setCommissions(comms);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -82,10 +89,12 @@ export function NoticesPanel() {
         body: form.body.trim(),
         priority: form.priority,
         attachment_url: attachmentUrl,
+        commission_id: commissionId || null,
         created_by: user.profile.id,
       });
       if (err) throw err;
       setOpen(false);
+      setCommissionId("");
       setForm({ title: "", body: "", priority: "normale", file: null });
       await load();
     } catch (e) {
@@ -94,6 +103,40 @@ export function NoticesPanel() {
       setSaving(false);
     }
   }
+
+  // Avvisi in arrivo: Realtime + notifica sul telefono mentre l'app è aperta
+  useEffect(() => {
+    if (!supabase || !user) return;
+    const seen = new Set(notices.map((n) => n.id));
+    const channel = supabase
+      .channel("notices_live")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notices" }, (payload) => {
+        const row = payload.new as { id: string; title: string; body: string; created_by: string };
+        if (seen.has(row.id)) return;
+        seen.add(row.id);
+        if (row.created_by === user.profile.id) {
+          void load();
+          return;
+        }
+        if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification("Nuovo avviso · Seminario 2.0", {
+              body: `${row.title} — ${row.body.slice(0, 120)}`,
+              icon: "/icons/icon-192.png",
+              tag: row.id,
+            });
+          } catch {
+            /* alcuni browser richiedono il service worker: la notifica resta facoltativa */
+          }
+        }
+        void load();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, user?.profile.id]);
 
   async function markRead(n: Notice) {
     if (!supabase || !user || myReads.has(n.id)) return;
@@ -152,6 +195,7 @@ export function NoticesPanel() {
                   <Badge tone={n.priority === "urgente" ? "danger" : n.priority === "importante" ? "warn" : "neutral"}>
                     {PRIORITY_LABELS[n.priority]}
                   </Badge>
+                  {n.commission?.name && <Badge tone="amaranto">{n.commission.name}</Badge>}
                   {isRead && (
                     <Badge tone="ok">
                       <CheckCircle2 size={10} /> Letto
@@ -221,6 +265,27 @@ export function NoticesPanel() {
           <Field label="Testo" required>
             <TextArea rows={5} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
           </Field>
+          {commissions.length > 0 && (
+            <Field
+              label="Commissione"
+              hint="Facoltativo: indica se l'avviso viene da una commissione."
+            >
+              <Select value={commissionId} onChange={(e) => setCommissionId(e.target.value)}>
+                <option value="">Avviso generale</option>
+                {commissions
+                  .filter(
+                    (c) =>
+                      myCommissions.some((m) => m.slug === c.slug) ||
+                      ["rettore", "formatore", "padre_spirituale", "vescovo"].includes(user?.profile.role ?? ""),
+                  )
+                  .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field label="Priorità">
             <Select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as Priority })}>
               {Object.entries(PRIORITY_LABELS).map(([k, v]) => (

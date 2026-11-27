@@ -1,8 +1,9 @@
 /* Seminario 2.0 — Service Worker
    Strategia: network-first per le pagine (dati sempre aggiornati dal cloud),
-   cache-first per gli asset statici. Offline: pagina dedicata. */
+   cache-first per gli asset statici. Offline: pagina dedicata.
+   Notifiche: riceve i push del server e apre la pagina indicata. */
 
-const CACHE = "seminario2-v1";
+const CACHE = "seminario2-v2";
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -60,4 +61,46 @@ self.addEventListener("fetch", (event) => {
       ),
     );
   }
+});
+
+/* ---------------------------------------------------------------------------
+   NOTIFICHE
+   - push: messaggio inviato dal server quando viene pubblicato un avviso
+   - notificationclick: porta l'utente alla pagina giusta
+--------------------------------------------------------------------------- */
+self.addEventListener("push", (event) => {
+  let data = { title: "Seminario 2.0", body: "Nuovo avviso dalla comunità.", url: "/comunicazione" };
+  try {
+    if (event.data) data = Object.assign(data, event.data.json());
+  } catch {
+    if (event.data) data.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: data.url || "/comunicazione" },
+      vibrate: [120, 60, 120],
+      tag: data.tag || "avviso",
+      renotify: true,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "/comunicazione";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) {
+          client.navigate(target);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
 });

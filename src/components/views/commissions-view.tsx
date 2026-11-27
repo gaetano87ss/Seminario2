@@ -11,6 +11,7 @@ import { fetchAssignments, fetchCommissionMembers, fetchCommissions, fetchProfil
 import type { Assignment, AssignmentStatus, Commission, CommissionLevel, Profile } from "@/lib/types";
 import { ASSIGNMENT_STATUS_LABELS, LEVEL_LABELS } from "@/lib/constants";
 import { canManageCommission } from "@/lib/permissions";
+import { CommissionDocumentsPanel } from "@/components/views/commission-documents-panel";
 import { errorMessage, formatDateIt, fullName, initials, todayISO, truncate } from "@/lib/utils";
 
 type MemberRow = {
@@ -347,6 +348,12 @@ export function CommissionsView() {
                   </div>
                 </div>
               </Card>
+
+              <CommissionDocumentsPanel
+                commissions={commissions}
+                activeSlug={activeSlug}
+                canManageActive={canManage}
+              />
 
               <Card>
                 <SectionHeader

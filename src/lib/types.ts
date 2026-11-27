@@ -171,9 +171,11 @@ export interface Notice {
   priority: Priority;
   attachment_url: string | null;
   group_id: string | null;
+  commission_id: string | null;
   created_by: string;
   created_at: string;
   author?: Pick<Profile, "first_name" | "last_name"> | null;
+  commission?: { name: string } | null;
   reads?: { count: number }[];
 }
 
@@ -249,6 +251,22 @@ export interface RegistrationPayload {
   rolePassword: string;
   commissions: Array<{ slug: string; level: CommissionLevel }>;
   special?: Record<string, boolean>;
+}
+
+/** Documento caricato da una commissione (PDF, foglio di calcolo, immagine). */
+export interface CommissionDocument {
+  id: string;
+  title: string;
+  description: string | null;
+  commission_id: string | null;
+  file_url: string;
+  file_path: string;
+  file_name: string;
+  file_size: number | null;
+  mime_type: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  profiles?: Profile | null;
 }
 
 /** Routine fissa settimanale (weekday 1 = lunedì ... 7 = domenica). */

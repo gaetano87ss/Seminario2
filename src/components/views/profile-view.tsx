@@ -7,6 +7,7 @@ import { useSession } from "@/components/session-provider";
 import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { Alert, Field, Select, TextInput } from "@/components/ui/form";
+import { NotificationSettings } from "@/components/notification-settings";
 import { COURSE_YEARS, LEVEL_LABELS, ROLE_LABELS } from "@/lib/constants";
 import { isDeveloper } from "@/lib/permissions";
 import { cn, errorMessage, fullName, initials, passwordScore, rpcError } from "@/lib/utils";
@@ -354,6 +355,8 @@ export function ProfileView() {
           </div>
         </Card>
       )}
+
+      <NotificationSettings userId={user.profile.id} supabase={supabase} />
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">

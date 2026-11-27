@@ -16,6 +16,7 @@ import type {
   Poll,
   PollOption,
   PollVote,
+  CommissionDocument,
   Profile,
   ScheduleEntry,
   ScheduleOverride,
@@ -154,12 +155,15 @@ export async function fetchGroupMessages(supabase: SupabaseClient, groupId: stri
 export async function fetchNotices(supabase: SupabaseClient): Promise<Notice[]> {
   const { data, error } = await supabase
     .from("notices")
-    .select("*, author:profiles!notices_created_by_fkey ( first_name, last_name ), reads:notice_reads ( count )")
+    .select(
+      "*, author:profiles!notices_created_by_fkey ( first_name, last_name ), commission:commissions ( name ), reads:notice_reads ( count )",
+    )
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((row) => ({
     ...row,
     author: one(row.author),
+    commission: one(row.commission as { name: string } | { name: string }[] | null),
     reads: (row.reads as Array<{ count: number }> | undefined) ?? [{ count: 0 }],
   })) as Notice[];
 }
@@ -316,4 +320,19 @@ export async function saveScheduleDay(
   const { data, error } = await supabase.rpc("imposta_giorno_orario", { p_weekday: weekday, p_items: items });
   if (error) throw error;
   return Number(data) || 0;
+}
+
+/** Documenti caricati dalle commissioni (o generali, con commission_id nullo). */
+export async function fetchCommissionDocuments(supabase: SupabaseClient): Promise<CommissionDocument[]> {
+  const { data, error } = await supabase
+    .from("commission_documents")
+    .select(
+      "*, profiles!commission_documents_uploaded_by_fkey ( id, first_name, last_name, diocese, course_year, role, email, phone )",
+    )
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    ...row,
+    profiles: one(row.profiles as Profile | Profile[] | null),
+  })) as CommissionDocument[];
 }

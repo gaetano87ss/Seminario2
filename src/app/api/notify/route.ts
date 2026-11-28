@@ -50,7 +50,26 @@ async function invia(payload: { title?: string; body?: string; url?: string }) {
     cache: "no-store",
   });
   if (!res.ok) {
-    return NextResponse.json({ ok: false, error: "Lettura abbonamenti non riuscita." }, { status: 502 });
+    // Diagnostica: dice se il problema è la chiave, la tabella o i permessi
+    const dettaglio = await res.text().catch(() => "");
+    const chiave = c.serviceKey ?? "";
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Lettura abbonamenti non riuscita.",
+        http: res.status,
+        dettaglio: dettaglio.slice(0, 300),
+        chiave: {
+          lunghezza: chiave.length,
+          tipo: chiave.startsWith("sb_secret_")
+            ? "secret (nuova)"
+            : chiave.startsWith("eyJ")
+              ? "service_role (legacy JWT)"
+              : "sconosciuta",
+        },
+      },
+      { status: 502 },
+    );
   }
   const subs = (await res.json()) as PushRow[];
 

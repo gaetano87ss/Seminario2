@@ -3,8 +3,14 @@
    cache-first per gli asset statici. Offline: pagina dedicata.
    Notifiche: riceve i push del server e apre la pagina indicata. */
 
-const CACHE = "seminario2-v2";
-const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
+const CACHE = "seminario2-v3";
+const PRECACHE = [
+  "/offline.html",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/logo-seminario.png",
+  "/manifest.webmanifest",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
